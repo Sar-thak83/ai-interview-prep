@@ -1,43 +1,23 @@
-import React, { useState } from "react";
-import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
+import { useId, useState } from "react";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 
-const Input = ({ value, onChange, label, placeholder, type }) => {
+export default function Input({ value, onChange, label, placeholder, type }) {
   const [showPassword, setShowPassword] = useState(false);
-  const toggleShowPassword = () => {
-    setShowPassword(!showPassword);
-  };
+  const id = useId();
+
   return (
     <div>
-      <label className="text-[13px] text-slate-800">{label}</label>
+      <label className="text-sm font-medium" htmlFor={id}>{label}</label>
       <div className="input-box">
-        <input
-          type={
-            type == "password" ? (showPassword ? "text" : "password") : type
-          }
-          placeholder={placeholder}
-          className="w-full bg-transparent outline-none"
-          value={value}
-          onChange={(e) => onChange(e)}
-        />
+        <input id={id} type={showPassword ? "text" : type} placeholder={placeholder}
+          className="w-full min-w-0 bg-transparent outline-none" value={value} onChange={onChange} />
         {type === "password" && (
-          <>
-            {showPassword ? (
-              <FaRegEye
-                size={22}
-                className="text-primary cursor-pointer"
-                onClick={() => toggleShowPassword()}
-              />
-            ) : (
-              <FaRegEyeSlash
-                size={22}
-                className="text-slate-400 cursor-pointer "
-                onClick={() => toggleShowPassword()}
-              />
-            )}
-          </>
+          <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}>
+            {showPassword ? <LuEyeOff aria-hidden="true" /> : <LuEye aria-hidden="true" />}
+          </button>
         )}
       </div>
     </div>
   );
-};
-export default Input;
+}

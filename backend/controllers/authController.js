@@ -11,6 +11,14 @@ const generateToken = (userId) => {
 const registerUser = async (req, res) => {
   try {
     const { name, email, password, profileImageUrl } = req.body;
+    if (typeof name !== "string" || !name.trim() ||
+        typeof email !== "string" || !email.trim() ||
+        typeof password !== "string" || !password ||
+        Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({
+        message: "Enter a name, email, and a password of at most 72 bytes.",
+      });
+    }
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ message: "User already Exists" });
@@ -31,7 +39,7 @@ const registerUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
-    res.status(500).json({ message: "server error ", error: error.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -39,13 +47,12 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(500).json({ message: "User not exist ,Please Signup" });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Enter an email and password." });
     }
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(500).json({ message: "Invalid Password" });
+    const user = await User.findOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: "Invalid email or password." });
     }
     res.json({
       _id: user._id,
@@ -55,7 +62,7 @@ const loginUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
-    res.status(500).json({ message: "server error ", error: error.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -68,7 +75,7 @@ const getUserProfile = async (req, res) => {
     }
     res.json(user);
   } catch (error) {
-    res.status(500).json({ message: "server error ", error: error.message });
+    res.status(500).json({ message: "Server error" });
   }
 };
 

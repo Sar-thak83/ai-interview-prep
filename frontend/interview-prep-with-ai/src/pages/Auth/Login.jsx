@@ -50,10 +50,10 @@ const Login = ({ setCurrentPage }) => {
   };
 
   return (
-    <div className="w-[90vw] md:w-[33vw] p-7 flex flex-col justify-center">
-      <h3 className="text-lg font-semibold text-black"> Welcome Back </h3>
+    <div className="form-panel">
+      <h3 className="form-title"> Welcome back </h3>
       <p className="text-xs text-slate-700 mt-[5px] mb-6">
-        Please enter you details to log in
+        Log in to access your practice sessions.
       </p>
       <form onSubmit={handleLogin}>
         <Input
@@ -70,20 +70,20 @@ const Login = ({ setCurrentPage }) => {
           placeholder="Min 8 Characters"
           type="password"
         />
-        {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
-        <button type="sumbit" className="btn-primary">
-          {" "}
-          LOGIN
+        {error && <p role="alert" className="form-error">{error}</p>}
+        <button type="submit" className="btn-primary">
+          Log in
         </button>
         <p className="text-[13px] text-slate-800 mt-3">
           Don't have an account?{" "}
           <button
+            type="button"
             className="font-medium text-primary underline cursor-pointer"
             onClick={() => {
               setCurrentPage("signup");
             }}
           >
-            SignUp
+            Sign up
           </button>
         </p>
       </form>

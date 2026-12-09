@@ -1,152 +1,117 @@
-import React, { use, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { LuArrowDown, LuArrowRight, LuAudioLines, LuLayers, LuPin, LuScanLine, LuSparkles, LuSquareLibrary } from "react-icons/lu";
 import Login from "./Auth/Login";
 import SignUp from "./Auth/SignUp";
-import image from "../assets/image.png";
-import { APP_FEATURES } from "../utils/data";
-import { useNavigate } from "react-router-dom";
-import { LuSparkles } from "react-icons/lu";
 import Modal from "../components/Modal";
-import { useContext } from "react";
-import { UserContext } from "../context/userContext";
 import ProfileInfoCard from "../components/Cards/ProfileInfoCard";
-const LandingPage = () => {
+import { UserContext } from "../context/userContext";
+import { APP_FEATURES } from "../utils/data";
+
+const featureIcons = [LuScanLine, LuLayers, LuPin, LuSparkles, LuSquareLibrary];
+
+function PracticePreview() {
+  const stage = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+
+  function tilt(event) {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { left, top, width, height } = stage.current.getBoundingClientRect();
+    stage.current.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - top) / height) * 12}deg`);
+    stage.current.style.setProperty("--tilt-y", `${((event.clientX - left) / width - 0.5) * 16}deg`);
+  }
+
+  function resetTilt() {
+    stage.current.style.removeProperty("--tilt-x");
+    stage.current.style.removeProperty("--tilt-y");
+  }
+
+  return (
+    <section ref={stage} className="preview-stage" aria-label="Interactive practice preview"
+      onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
+      <div className="preview-stack">
+        <div className="preview-sheet preview-sheet--back" aria-hidden="true" />
+        <div className="preview-sheet preview-sheet--middle" aria-hidden="true" />
+        <div className="preview-sheet preview-sheet--front">
+          <div className="preview-label"><LuAudioLines aria-hidden="true" /> Practice preview</div>
+          <p className="preview-topic">Frontend engineering</p>
+          <h2>How do you make a slow page feel faster?</h2>
+          <button className="preview-action" aria-expanded={expanded} aria-controls="sample-answer"
+            onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Hide sample answer" : "Reveal sample answer"}
+            <LuArrowDown aria-hidden="true" />
+          </button>
+          <div className="answer-reveal" data-open={expanded} id="sample-answer" inert={!expanded}>
+            <div>
+              <p>Measure what slows the page down first. Prioritize visible content, defer nonessential work, and reserve space for images to prevent layout shifts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function LandingPage() {
   const { user } = useContext(UserContext);
   const navigate = useNavigate();
-
   const [openAuthModal, setOpenAuthModal] = useState(false);
   const [currentPage, setCurrentPage] = useState("login");
 
-  const handleCTA = () => {
-    if (!user) {
-      setOpenAuthModal(true);
-    } else {
-      navigate("/dashboard");
-    }
-  };
+  function handleCTA() {
+    if (user) navigate("/dashboard");
+    else setOpenAuthModal(true);
+  }
 
   return (
     <>
-      <div className="w-full min-h-full bg-[#FFFCEF]">
-        <div className="w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-amber-200/20 blur-[65px] absolute top-0 left-0" />
-
-        <div className="container mx-auto px-4 pt-6 pb-[200px] relative z-10">
-          {/* Header */}
-          <header className="flex justify-between items-center mb-16">
-            <div className="text-xl text-black font-bold">
-              Interview Prep AI
-            </div>
-            {user ? (
-              <ProfileInfoCard />
-            ) : (
-              <button
-                className="bg-linear-to-r from-[#FF9324] t0-[#e99a4b] text-sm font-semibold text-white px-7 py-2.5 rounded-full hover:bg-black hover:text-white border border-white transition-colors cursor-pointer"
-                onClick={() => setOpenAuthModal(true)}
-              >
-                Login / Sign Up
-              </button>
-            )}
-          </header>
-
-          <div className="flex flex-col md:flex-row items-center ">
-            <div className="w-full md:w-1/2 pr-4 mb-8 md:mb-0">
-              <div className="flex items-center justify-left mb-2">
-                <div className="flex items-center gap-2 text-[13px] text-amber-600 font-semibold bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
-                  <LuSparkles /> AI Powered
-                </div>
-              </div>
-              <h1 className="text-5xl text-black font-medium mb-6 leading-tight">
-                Ace Interview with <br />
-                <span className="text-transparent bg-clip-text bg-[radial-gradient(circle,_#FF9324_0%,_#FCD760_100%)] bg-[length:200%_200%] animate-text-shine font-semibold">
-                  AI-Powered
-                </span>{" "}
-                Learning
-              </h1>
-            </div>
-            <div className="w-full md:w-1/2 ">
-              <p className="text-[17px] text-gray-900 mr-0 md:mr-20 mb-6">
-                Get role-specific questions, expand answers when you need, dive
-                deeper into concepts, and organise everything your way. From
-                preparation to mastery - your ultimate interview toolkit is
-                here.
-              </p>
-              <button
-                className="bg-black text-sm font-semibold text-white px-7 py-2.5 rounded-full hover:bg-yellow-100 hover:text-black border border-yellow-50 hover:border-yellow-300 transition-colors cursor-pointer "
-                onClick={handleCTA}
-              >
-                Get Started
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="w-full min-h-full relative z-10 ">
-        <div>
-          <section className="flex items-center justify-center -mt-36">
-            <img src={image} alt="Hero Image" className="w-[80vw] rounded-lg" />
-          </section>
-        </div>
-
-        <div className="w-full min-h-full bg-[#FFFCEF] mt-10 ">
-          <div className=" container mx-auto px-4 pt-10 pb-20">
-            <section className="mt-5">
-              <h2 className="text-2xl font-medium text-center mb-12">
-                Features That Make you Shine
-              </h2>
-              <div className="flex flex-col items-center gap-8">
-                {/* First 3 cards */}
-                <div className=" grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
-                  {APP_FEATURES.slice(0, 3).map((feature) => (
-                    <div
-                      key={feature.id}
-                      className="bg-[#FFFEF8] p-6 rounded-xl shadow-xs hover:shadow-lg shadow-amber-100  transition border border-amber-100"
-                    >
-                      <h3 className="text-base font-semibold mb-3">
-                        {feature.title}
-                      </h3>
-                      <p className="text-gray-600">{feature.description}</p>
-                    </div>
-                  ))}
-                </div>
-                {/* First 2 cards */}
-                <div className=" grid grid-cols-1 md:grid-cols-2 gap-8 ">
-                  {APP_FEATURES.slice(3).map((feature) => (
-                    <div
-                      key={feature.id}
-                      className="bg-[#FFFEF8] p-6 rounded-xl shadow-xs hover:shadow-lg shadow-amber-100  transition border border-amber-100"
-                    >
-                      <h3 className="text-base font-semibold mb-3">
-                        {feature.title}
-                      </h3>
-                      <p className="text-gray-600">{feature.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        <div className="text-sm bg-gray-50 text-secondary text-center p-5 mt-5">
-          &copy; 2025 Interview Prep AI. All rights reserved.
-        </div>
-      </div>
-      <Modal
-        isOpen={openAuthModal}
-        onClose={() => {
-          setOpenAuthModal(false);
-          setCurrentPage("login");
-        }}
-        hideHeader
-      >
-        <div>
-          {currentPage === "login" && <Login setCurrentPage={setCurrentPage} />}
-          {currentPage === "signup" && (
-            <SignUp setCurrentPage={setCurrentPage} />
+      <header className="site-header">
+        <div className="site-shell header-inner">
+          <a href="/" className="wordmark"><span className="brand-mark"><LuAudioLines aria-hidden="true" /></span>Interview Prep AI</a>
+          {user ? <ProfileInfoCard /> : (
+            <button className="button button--quiet" onClick={() => setOpenAuthModal(true)}>Log in / Sign up</button>
           )}
         </div>
+      </header>
+      <main className="site-shell">
+        <section className="landing-hero">
+          <div className="hero-copy">
+            <p className="eyebrow"><span /> AI interview practice</p>
+            <h1>Practice for<br />your <em>next role.</em></h1>
+            <p className="hero-description">Work through interview questions tailored to your role and experience. Reveal answers when you’re ready and go deeper on the topics that matter.</p>
+            <button className="button button--hero" onClick={handleCTA}>
+              {user ? "Open workspace" : "Start practicing"} <LuArrowRight aria-hidden="true" />
+            </button>
+          </div>
+          <PracticePreview />
+        </section>
+        <section className="features" aria-labelledby="features-heading">
+          <div className="features-heading">
+            <h2 id="features-heading">Build confidence.<br /><em>One question at a time.</em></h2>
+          </div>
+          <ul className="feature-list">
+            {APP_FEATURES.map(({ id, title, description }, index) => {
+              const Icon = featureIcons[index];
+              return (
+                <li key={id}>
+                  <Icon aria-hidden="true" />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </main>
+      <footer className="site-shell site-footer">© {new Date().getFullYear()} Interview Prep AI</footer>
+      <Modal isOpen={openAuthModal} onClose={() => {
+        setOpenAuthModal(false);
+        setCurrentPage("login");
+      }} title={currentPage === "login" ? "Log in" : "Create an account"} hideHeader>
+        {currentPage === "login" ? <Login setCurrentPage={setCurrentPage} /> : <SignUp setCurrentPage={setCurrentPage} />}
       </Modal>
     </>
   );
-};
-export default LandingPage;
+}

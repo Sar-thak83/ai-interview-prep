@@ -64,13 +64,12 @@ const CreateSessionForm = () => {
   };
 
   return (
-    <div className="w-[90vw] md:w-[35vw] p-7 flex flex-col justify-center">
-      <h3 className="text-lg font-semibold text-black">
-        Start a New Interview Journey
+    <div className="form-panel">
+      <h3 className="form-title">
+        New practice session
       </h3>
       <p className="text-xs text-slate-700 mt-[5px] mb-3">
-        Fill out a few quick details and unlock your personalized set of
-        interview questions!
+        Choose a role and focus topics to generate your first set of questions.
       </p>
 
       <form onSubmit={handleCreateSession} className="flex flex-col gap-3">
@@ -86,7 +85,7 @@ const CreateSessionForm = () => {
           value={formData.experience}
           onChange={({ target }) => handleChange("experience", target.value)}
           label="Years of Experience"
-          placeholder="e.g., 1 year, 3 years, 5+ years"
+          placeholder="e.g., 2"
           type="number"
         />
         <Input
@@ -105,14 +104,15 @@ const CreateSessionForm = () => {
           type="text"
         />
 
-        {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
+        {error && <p role="alert" className="form-error">{error}</p>}
 
         <button
           type="submit"
           className="btn-primary w-full mt-2"
           disabled={isLoading}
         >
-          {!isLoading && <SpinnerLoader />}Create Session
+          {isLoading && <SpinnerLoader />}
+          {isLoading ? "Generating questions…" : "Create session"}
         </button>
       </form>
     </div>

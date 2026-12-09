@@ -14,7 +14,7 @@ const AIResponsePreview = ({ content }) => {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            code({ node, className, children, ...props }) {
+            code({ className, children }) {
               const match = /language-(\w+)/.exec(className || "");
               const language = match ? match[1] : "";
 
@@ -28,7 +28,6 @@ const AIResponsePreview = ({ content }) => {
               ) : (
                 <code
                   className="px-1 py-0.5 bg-gray-100 rounded text-sm"
-                  {...props}
                 >
                   {children}
                 </code>
@@ -85,7 +84,7 @@ const AIResponsePreview = ({ content }) => {
             },
             a({ children, href }) {
               return (
-                <a href={href} className="text-blue-600 hover:underline">
+                <a href={href} className="text-primary underline">
                   {children}
                 </a>
               );
@@ -161,7 +160,7 @@ function CodeBlock({ code, language }) {
         </div>
         <button
           onClick={copyCode}
-          className="text-gray-500 hover:text-gray-700 focus:outline-none relative group"
+          className="text-gray-500 hover:text-gray-700 relative group"
           aria-label="Copy code"
         >
           {copied ? (

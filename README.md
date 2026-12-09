@@ -41,8 +41,11 @@ backend
 ```
 
 ## Frontend Setup
+
+Use Node.js 22.12 or later on the Node 22 release line, or a newer supported LTS release.
+
 1. `cd frontend/interview-prep-with-ai`
-2. `npm install`
+2. `npm ci`
 3. `npm run dev`
 
 Scripts: `npm run build`, `npm run preview`, `npm run lint`
@@ -51,11 +54,12 @@ API base URL is configured in `src/utils/api.js` and points to the deployed back
 
 ## Backend Setup
 1. `cd backend`
-2. `npm install`
+2. `npm ci`
 3. Create `.env` with:
    - `MONGO_URI=<your-mongodb-uri>`
    - `JWT_SECRET=<your-jwt-secret>`
    - `GEMINI_API_KEY=<your-gemini-api-key>`
+   - Optionally set `PUBLIC_API_ORIGIN=https://your-api.example.com` to use a fixed public origin for profile image URLs.
 4. `npm run dev` (or `npm start`)
 
 Key routes:

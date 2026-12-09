@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useCallback, useState } from "react";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import moment from "moment";
@@ -6,7 +6,7 @@ import RoleInfoHeader from "./components/RoleInfoHeader";
 import axiosInstance from "../../utils/axiosinstance";
 import { API_PATHS } from "../../utils/api";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import QuestionCard from "../../components/Cards/QuestionCard";
 import { LuCircleAlert, LuListCollapse } from "react-icons/lu";
 import SpinnerLoader from "../../components/loader/SpinnerLoader";
@@ -15,8 +15,11 @@ import SkeletonLoader from "../../components/loader/SkeletonLoader";
 import AIResponsePreview from "./components/AIResponsePreview";
 import Drawer from "../../components/Drawer";
 
+const AnimatedQuestion = motion.div;
+
 const InterviewPrep = () => {
   const { sessionId } = useParams();
+  const reduceMotion = useReducedMotion();
 
   const [sessionData, setSessionData] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
@@ -27,7 +30,7 @@ const InterviewPrep = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdateLoader, setIsUpdateLoader] = useState(false);
 
-  const fetchSessionDetailsById = async () => {
+  const fetchSessionDetailsById = useCallback(async () => {
     try {
       const response = await axiosInstance.get(
         API_PATHS.SESSION.GET_ONE(sessionId)
@@ -39,7 +42,7 @@ const InterviewPrep = () => {
     } catch (error) {
       console.error("Error:", error);
     }
-  };
+  }, [sessionId]);
 
   const generateConceptExplanation = async (question) => {
     try {
@@ -61,7 +64,7 @@ const InterviewPrep = () => {
       }
     } catch (error) {
       setExplanation(null);
-      setErrorMsg("Failed to generate explanantion");
+      setErrorMsg("Couldn’t generate the explanation. Try again.");
       console.error("Error:", error);
     } finally {
       setIsLoading(false);
@@ -85,6 +88,7 @@ const InterviewPrep = () => {
   };
   const uploadMoreQuestions = async () => {
     try {
+      setErrorMsg("");
       setIsUpdateLoader(true);
 
       // Call AI API to generate questions
@@ -115,7 +119,7 @@ const InterviewPrep = () => {
       if (error.response && error.response.data.message) {
         setErrorMsg(error.response.data.message);
       } else {
-        setErrorMsg("something Went wrong ");
+        setErrorMsg("Couldn’t load more questions. Try again.");
       }
     } finally {
       setIsUpdateLoader(false);
@@ -125,16 +129,15 @@ const InterviewPrep = () => {
     if (sessionId) {
       fetchSessionDetailsById();
     }
-    return () => {};
-  }, []);
+  }, [sessionId, fetchSessionDetailsById]);
 
   return (
     <DashboardLayout>
       <RoleInfoHeader
         role={sessionData?.role || ""}
         topicsToFocus={sessionData?.topicsToFocus || ""}
-        experience={sessionData?.experience || "-"}
-        questions={sessionData?.questions?.length || "-"}
+        experience={sessionData?.experience ?? "—"}
+        questions={sessionData?.questions?.length ?? 0}
         description={sessionData?.description || ""}
         lastUpdated={
           sessionData?.updatedAt
@@ -142,32 +145,31 @@ const InterviewPrep = () => {
             : ""
         }
       />
-      <div className="container mx-auto pt-4 pb-4 px-4 md:px-0">
-        <h2 className="text-lg font-semibold color-black">Interview Q & A</h2>
+      <main className="site-shell questions-workspace">
+        <h2 className="question-section-title">Interview Q&A</h2>
 
-        <div className="grid grid-cols-12 gap-4 mt-5 mb-10">
+        {errorMsg && !openLeanMoreDrawer && <p role="alert" className="form-error">{errorMsg}</p>}
+        <div className="question-grid">
           <div
-            className={`col-span-12 ${
-              openLeanMoreDrawer ? "md:col-span-7" : "md:col-span-8"
-            }`}
+            className={openLeanMoreDrawer ? "question-list question-list--narrow" : "question-list"}
           >
             <AnimatePresence>
               {sessionData?.questions?.map((data, index) => {
                 return (
-                  <motion.div
+                  <AnimatedQuestion
                     key={data._id || index}
-                    initial={{ opacity: 0, y: -20 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
+                    exit={reduceMotion ? undefined : { opacity: 0 }}
                     transition={{
                       duration: 0.4,
                       type: "spring",
                       stiffness: 100,
-                      delay: index * 0.1,
+
                       damping: 15,
                     }}
-                    layout
-                    layoutId={`question-${data._id || index}`}
+                    layout={!reduceMotion}
+                    layoutId={reduceMotion ? undefined : `question-${data._id || index}`}
                   >
                     <>
                       <QuestionCard
@@ -183,7 +185,7 @@ const InterviewPrep = () => {
                         sessionData?.questions?.length === index + 1 && (
                           <div className="flex items-center justify-center mt-5">
                             <button
-                              className="flex items-center gap-3 text-sm text-white font-medium bg-black  px-5 py-2 mr-2 rounded text-nowrap cursor-pointer"
+                              className="button"
                               disabled={isLoading || isUpdateLoader}
                               onClick={uploadMoreQuestions}
                             >
@@ -197,7 +199,7 @@ const InterviewPrep = () => {
                           </div>
                         )}
                     </>
-                  </motion.div>
+                  </AnimatedQuestion>
                 );
               })}
             </AnimatePresence>
@@ -207,10 +209,10 @@ const InterviewPrep = () => {
           <Drawer
             isOpen={openLeanMoreDrawer}
             onClose={() => setOpenLeanMoreDrawer(false)}
-            title={isLoading && explanation?.title}
+            title={explanation?.title || "Concept explanation"}
           >
             {errorMsg && (
-              <p className="flex gap-2 text-sm text-amber-600 font-medium">
+              <p role="alert" className="form-error">
                 <LuCircleAlert className="mt-1" /> {errorMsg}
               </p>
             )}
@@ -220,7 +222,7 @@ const InterviewPrep = () => {
             )}
           </Drawer>
         </div>
-      </div>
+      </main>
     </DashboardLayout>
   );
 };

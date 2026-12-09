@@ -39,7 +39,6 @@ const generateInterviewQuestions = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Failed to generate questions",
-      error: error.message,
     });
   }
 };
@@ -70,7 +69,6 @@ const generateConceptExplanation = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Failed to generate questions",
-      error: error.message,
     });
   }
 };

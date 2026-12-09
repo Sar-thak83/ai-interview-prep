@@ -63,10 +63,10 @@ const SignUp = ({ setCurrentPage }) => {
     }
   };
   return (
-    <div className="w-[90vw] md:w-[33vw] p-7 flex flex-col justify-center">
-      <h3 className="text-lg font-semibold text-black">Create an Account</h3>
+    <div className="form-panel">
+      <h3 className="form-title">Create an account</h3>
       <p className="text-xs text-slate-700 mt-[5px] mb-6">
-        Join us today by entering your details below
+        Save your practice sessions and return to them anytime.
       </p>
       <form onSubmit={handleSignUp}>
         <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
@@ -93,19 +93,20 @@ const SignUp = ({ setCurrentPage }) => {
             type="password"
           />
         </div>
-        {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
+        {error && <p role="alert" className="form-error">{error}</p>}
         <button type="submit" className="btn-primary">
-          SIGN UP
+          Sign up
         </button>
         <p className="text-[13px] text-slate-800 mt-3">
-          Already an account?{""}
+          Already have an account?{" "}
           <button
+            type="button"
             className="font-medium text-primary underline cursor-pointer "
             onClick={() => {
               setCurrentPage("login");
             }}
           >
-            Login
+            Log in
           </button>
         </p>
       </form>

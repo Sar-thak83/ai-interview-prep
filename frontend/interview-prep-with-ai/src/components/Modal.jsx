@@ -1,56 +1,29 @@
-import React from "react";
-const Modal = ({ children, isOpen, onClose, title, hideHeader }) => {
+import { useEffect, useRef } from "react";
+import { LuX } from "react-icons/lu";
+
+export default function Modal({ children, isOpen, onClose, title, hideHeader }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [isOpen]);
+
   if (!isOpen) return null;
-  const handleModalContentClick = (e) => {
-    // Prevent clicks inside the modal from closing it
-    e.stopPropagation();
-  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-center items-center bg-black/40"
-      onClick={onClose}
-    >
-      {/* Modal Content */}
-      <div
-        className={`relative flex flex-col bg-white shadow-lg rounded-lg overflow-hidden`}
-        onClick={handleModalContentClick}
-      >
-        {/* Modal Header */}
-        {!hideHeader && (
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <h3 className="md:text-lg font-medium text-gray-900">{title}</h3>
-          </div>
-        )}
-        <button
-          type="button"
-          className="text-gray-400 bg-transparent hover:bg-orange-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5 cursor-pointer z-[60]"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-        >
-          <svg
-            className="w-3 h-3"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 14 14"
-          >
-            <path
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M1 1l6 6m0 0l6 6M7 7l6-6M7 7l-6 6"
-            />
-          </svg>
+    <dialog className="form-dialog" ref={dialogRef} aria-label={title}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="dialog-content">
+        {!hideHeader && <h2 className="dialog-title">{title}</h2>}
+        <button type="button" className="icon-button dialog-close" aria-label="Close dialog" onClick={onClose}>
+          <LuX aria-hidden="true" />
         </button>
-        {/* Modal Body (Scrollable) */}
-        <div className="flex-1 overflow-y-auto custom scrollbar">
-          {children}
-        </div>
+        {children}
       </div>
-    </div>
+    </dialog>
   );
-};
-export default Modal;
+}

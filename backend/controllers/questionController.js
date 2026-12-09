@@ -1,15 +1,23 @@
+const { isObjectIdOrHexString } = require("mongoose");
 const Session = require("../models/Session");
 const Question = require("../models/Question");
 
-//Add additional ques to existing session
+async function findOwnedQuestion(questionId, userId) {
+  const question = await Question.findById(questionId);
+  if (!question?.session) return null;
+  const owner = await Session.exists({ _id: question.session, user: userId });
+  return owner ? question : null;
+}
+
+// Add questions to a session owned by the authenticated user.
 exports.addQuestionsToSession = async (req, res) => {
   try {
     const { sessionId, questions } = req.body;
-    if (!sessionId || !questions || !Array.isArray(questions)) {
+    if (!isObjectIdOrHexString(sessionId) || !Array.isArray(questions)) {
       return res.status(400).json({ message: "Invalid input data" });
     }
 
-    const session = await Session.findById(sessionId);
+    const session = await Session.findOne({ _id: sessionId, user: req.user._id });
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
@@ -32,7 +40,10 @@ exports.addQuestionsToSession = async (req, res) => {
 // pin or unpin any question
 exports.togglePinQuestion = async (req, res) => {
   try {
-    const question = await Question.findById(req.params.id);
+    if (!isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ message: "Invalid question ID" });
+    }
+    const question = await findOwnedQuestion(req.params.id, req.user._id);
 
     if (!question) {
       return res
@@ -53,7 +64,10 @@ exports.togglePinQuestion = async (req, res) => {
 exports.updateQuestionNote = async (req, res) => {
   try {
     const { note } = req.body;
-    const question = await Question.findById(req.params.id);
+    if (!isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ message: "Invalid question ID" });
+    }
+    const question = await findOwnedQuestion(req.params.id, req.user._id);
 
     if (!question) {
       return res

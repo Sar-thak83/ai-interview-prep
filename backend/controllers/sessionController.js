@@ -1,3 +1,4 @@
+const { isObjectIdOrHexString } = require("mongoose");
 const Session = require("../models/Session");
 const Question = require("../models/Question");
 
@@ -49,7 +50,10 @@ const getMySessions = async (req, res) => {
 //get session by id
 const getSessionById = async (req, res) => {
   try {
-    const session = await Session.findById(req.params.id)
+    if (!isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ message: "Invalid session ID" });
+    }
+    const session = await Session.findOne({ _id: req.params.id, user: req.user._id })
       .populate({
         path: "questions",
         options: { sort: { isPinned: -1, createdAt: 1 } },
@@ -70,16 +74,13 @@ const getSessionById = async (req, res) => {
 // delete session and linked question
 const deleteSession = async (req, res) => {
   try {
-    const session = await Session.findById(req.params.id);
+    if (!isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ message: "Invalid session ID" });
+    }
+    const session = await Session.findOne({ _id: req.params.id, user: req.user._id });
     if (!session) {
       return res.status(404).json({ message: "Session not found " });
     }
-    if (session.user.toString() !== req.user.id) {
-      return res
-        .status(401)
-        .json({ message: "Not authorized to delete this session" });
-    }
-
     await Question.deleteMany({ session: session._id });
     await session.deleteOne();
     res.status(200).json({ message: "Session deleted successfully" });

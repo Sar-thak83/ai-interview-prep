@@ -1,80 +1,23 @@
-import React from "react";
-import { LuTrash2 } from "react-icons/lu";
+import { LuArrowUpRight, LuTrash2 } from "react-icons/lu";
 import { getInitials } from "../../utils/helper";
 
-const SummaryCard = ({
-  colors,
-  role,
-  topicsToFocus,
-  experience,
-  questions,
-  description,
-  lastUpdated,
-  onSelect,
-  onDelete,
-}) => {
+export default function SummaryCard({ role, topicsToFocus, experience, questions, description, lastUpdated, onSelect, onDelete }) {
   return (
-    <div
-      className="bg-white border border-gray-300/400 rounded-xl p-2 overflow-hidden cursor-pointer hover:shadow-xl shadow-gray-100 relative group"
-      onClick={onSelect}
-    >
-      <div
-        className="rounded-lg p-4 cursor-pointer relative"
-        style={{
-          background: colors.bgcolor,
-        }}
-      >
-        <div className="flex items-start">
-          <div className="flex-shrink-0 w-12 h-12  bg-white rounded-md flex items-center justify-center mr-4">
-            <span className="text-lg font-semibold text-black">
-              {getInitials(role)}
-            </span>
-          </div>
-
-          <div className="text-grow">
-            <div className="flex justify-between items-start">
-              <div>
-                <h2 className="text-[17px] font-medium">{role}</h2>
-                <p className="text-xs text-medium text-gray-900">
-                  {topicsToFocus}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button
-          className="hidden group-hover:flex items-center gap-2 text-xs text-rose-500 font-medium bg-rose-50 px-3 py-1 rounded text-nowrap border border-rose-100 hover:border-rose-200 cursor-pointer absolute top-0 right-0"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-        >
-          <LuTrash2 />
+    <article className="session-card">
+      <div className="session-card-top">
+        <span className="session-initials" aria-hidden="true">{getInitials(role)}</span>
+        <button className="icon-button delete-button" onClick={onDelete} aria-label={`Delete ${role} session`}>
+          <LuTrash2 aria-hidden="true" />
         </button>
       </div>
-      <div className="px-3 pb-3">
-        <div className="flex items-center gap-3 mt-4">
-          <div className="text-[10px] font-medium text-black px-3 py-1 border-[0.5px] bprder-gray-900 rounded-full">
-            Experience: {experience} {experience === 1 ? "Year" : "Years"}
-          </div>
-
-          <div className="text-[10px] font-medium text-black px-3 py-1 border-[0.5px] bprder-gray-900 rounded-full">
-            {questions} Q&A
-          </div>
-
-          <div className="text-[10px] font-medium text-black px-3 py-1 border-[0.5px] bprder-gray-900 rounded-full">
-            Last Updated: {lastUpdated}
-          </div>
-        </div>
-
-        {/* Description */}
-        <p className="text-[12px] text-gray-500 font-medium line-clamp-2 mt-3">
-          {description}
-        </p>
-      </div>
-    </div>
+      <h2><button className="session-link" onClick={onSelect}>{role}<LuArrowUpRight aria-hidden="true" /></button></h2>
+      {topicsToFocus && <p>{topicsToFocus}</p>}
+      {description && <p>{description}</p>}
+      <ul className="session-meta">
+        <li>{experience} {Number(experience) === 1 ? "year" : "years"}</li>
+        <li>{questions} questions</li>
+        {lastUpdated && <li>Updated {lastUpdated}</li>}
+      </ul>
+    </article>
   );
-};
-
-export default SummaryCard;
+}

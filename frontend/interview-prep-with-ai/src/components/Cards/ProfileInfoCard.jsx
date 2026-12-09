@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { getInitials } from "../../utils/helper";
 import { UserContext } from "../../context/userContext";
 
 const ProfileInfoCard = () => {
@@ -14,18 +15,14 @@ const ProfileInfoCard = () => {
 
   return (
     user && (
-      <div className=" flex items-center">
-        <img
-          src={user.profileImageUrl}
-          alt=""
-          className="w-11 h-11 bg-gray-300 rounded-full mr-3"
-        />
-        <div>
-          <div className="text-[15px] text-black font-bold leading-3">
-            {user.name || ""}
-          </div>
+      <div className="profile">
+        {user.profileImageUrl
+          ? <img src={user.profileImageUrl} alt="" className="profile-image" />
+          : <span className="profile-image" aria-hidden="true">{getInitials(user.name || "")}</span>}
+        <div className="min-w-0">
+          <div className="profile-name">{user.name}</div>
           <button
-            className="text-amber-600 text-sm font-semibold cursor-pointer hover:underline"
+            className="profile-logout"
             onClick={handleLogout}
           >
             Logout
