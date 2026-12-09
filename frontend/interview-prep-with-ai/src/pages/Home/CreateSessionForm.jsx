@@ -83,10 +83,11 @@ const CreateSessionForm = () => {
 
         <Input
           value={formData.experience}
-          onChange={({ target }) => handleChange("experience", target.value)}
+          onChange={({ target }) => handleChange("experience", target.valueAsNumber < 0 ? "0" : target.value)}
           label="Years of Experience"
           placeholder="e.g., 2"
           type="number"
+          min={0}
         />
         <Input
           value={formData.topicsToFocus}

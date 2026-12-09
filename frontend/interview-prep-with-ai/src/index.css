@@ -153,7 +153,7 @@
 .back-link:hover { text-decoration: underline; }
 .questions-workspace { padding-block: 20px 56px; }
 .question-section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 16px; }
-.question-list { width: min(100%, 740px); min-width: 0; }
+.question-list { width: 100%; min-width: 0; }
 .question-footer { margin-top: 18px; }
 .question-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 10px 14px; }
 .question-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -180,18 +180,22 @@
 .auth-page { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
 .auth-page > .form-panel { width: min(100%, 520px); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
 
-@media (min-width: 1200px) {
-  .question-list { width: calc(100% - 424px); }
+@media (min-width: 1000px) {
+  .question-list { transition: width var(--motion-panel) var(--ease); }
+  .questions-workspace[data-explanation-open="true"] .question-list { width: calc(100% - 424px); }
   .concept-drawer { right: max(var(--page-gutter), (100% - 1240px) / 2); border: 1px solid var(--line); border-radius: var(--radius-panel); inset-block: 94px 18px; }
   .concept-drawer:not([data-open="true"]) { transform: translate3d(24px, 0, 0); opacity: 0; }
   .concept-drawer { transition: transform var(--motion-panel) var(--ease), opacity var(--motion-reveal), visibility 0s linear var(--motion-panel); }
   .concept-drawer[data-open="true"] { transition: transform var(--motion-panel) var(--ease), opacity var(--motion-reveal); }
 }
+@media (max-width: 999px) {
+  .question-list { transform-origin: left top; transition: transform var(--motion-panel) var(--ease); }
+  .questions-workspace[data-explanation-open="true"] .question-list { transform: scale(.97); }
+}
 @media (max-width: 540px) {
   .feature-list { grid-template-columns: minmax(0, 1fr); }
   .question-row { display: grid; gap: 2px; }
-  .question-actions { padding-inline-start: 22px; }
-  .question-actions .icon-button:first-child { justify-content: start; }
+  .question-actions { align-items: center; margin-inline-start: 24px; }
   .profile-image { display: none; }
 }
 

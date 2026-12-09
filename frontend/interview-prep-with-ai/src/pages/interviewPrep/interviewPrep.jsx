@@ -103,7 +103,7 @@ function PracticeSession({ sessionId }) {
     try {
       const { data: questions } = await axiosInstance.post(API_PATHS.AI.GENERATE_QUESTIONS, {
         role: session.role,
-        experience: session.experience,
+        experience: Number(session.experience) < 0 ? "0" : session.experience,
         topicsToFocus: session.topicsToFocus,
         numberOfQuestions: 10,
       });
@@ -125,6 +125,8 @@ function PracticeSession({ sessionId }) {
     }
   }
 
+  const explanationOpen = Boolean(explanation && !explanation.closed);
+
   return (
     <DashboardLayout>
       <RoleInfoHeader
@@ -135,7 +137,7 @@ function PracticeSession({ sessionId }) {
         description={session?.description}
         lastUpdated={session?.updatedAt ? moment(session.updatedAt).format("D MMM YYYY") : ""}
       />
-      <main className="site-shell questions-workspace">
+      <main className="site-shell questions-workspace" data-explanation-open={explanationOpen}>
         <div className="question-list">
           <h2 className="question-section-title">Interview Q&A</h2>
           {!session && !loadError && <p className="workspace-state" role="status">Loading questions…</p>}
@@ -165,7 +167,7 @@ function PracticeSession({ sessionId }) {
           </div>}
         </div>
         <Drawer
-          isOpen={Boolean(explanation && !explanation.closed)}
+          isOpen={explanationOpen}
           onClose={closeExplanation}
           title={explanation?.data?.title || "Concept explanation"}
         >
