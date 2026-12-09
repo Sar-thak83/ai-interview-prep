@@ -9,8 +9,8 @@ export default function RoleInfoHeader({ role, topicsToFocus, experience, questi
       {topicsToFocus && <p>{topicsToFocus}</p>}
       {description && <p>{description}</p>}
       <ul className="session-meta">
-        <li>Experience: {experience} {Number(experience) === 1 ? "year" : "years"}</li>
-        <li>{questions} questions</li>
+        {experience != null && <li>Experience: {experience} {Number(experience) === 1 ? "year" : "years"}</li>}
+        {questions != null && <li>{questions} {questions === 1 ? "question" : "questions"}</li>}
         {lastUpdated && <li>Updated {lastUpdated}</li>}
       </ul>
     </header>
