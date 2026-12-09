@@ -1,3 +1,4 @@
+const { isValidExperience } = require("../utils/validation");
 const { isObjectIdOrHexString } = require("mongoose");
 const Session = require("../models/Session");
 const Question = require("../models/Question");
@@ -7,6 +8,9 @@ const createSession = async (req, res) => {
   try {
     const { role, experience, topicsToFocus, description, questions } =
       req.body;
+    if (!isValidExperience(experience)) {
+      return res.status(400).json({ message: "Years of experience must be zero or greater" });
+    }
     const userId = req.user._id;
     const session = await Session.create({
       user: userId,

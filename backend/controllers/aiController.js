@@ -1,3 +1,4 @@
+const { isValidExperience } = require("../utils/validation");
 const { GoogleGenAI } = require("@google/genai");
 const {
   conceptExplainPrompt,
@@ -13,8 +14,12 @@ const generateInterviewQuestions = async (req, res) => {
   try {
     const { role, experience, topicsToFocus, numberOfQuestions } = req.body;
 
-    if (!role || !experience || !topicsToFocus || !numberOfQuestions) {
+    if (!role || !topicsToFocus || !numberOfQuestions) {
       return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    if (!isValidExperience(experience)) {
+      return res.status(400).json({ message: "Years of experience must be zero or greater" });
     }
 
     const prompt = questionAnswerPrompt(
