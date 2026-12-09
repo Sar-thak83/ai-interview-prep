@@ -155,17 +155,17 @@
 .question-section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 16px; }
 .question-list { width: 100%; min-width: 0; }
 .question-footer { margin-top: 18px; }
-.question-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 10px 14px; }
+.question-card { --question-icon-size: 16px; --question-icon-gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 10px 14px; }
 .question-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .question-row h3 { flex: 1; min-width: 0; }
-.question-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding-block: 8px; text-align: left; font-weight: 600; }
-.question-toggle svg { flex: none; transition: transform 220ms var(--ease); }
+.question-toggle { display: flex; align-items: center; gap: var(--question-icon-gap); width: 100%; min-height: 44px; padding-block: 8px; text-align: left; font-weight: 600; }
+.question-toggle svg { flex: none; width: var(--question-icon-size); height: var(--question-icon-size); transition: transform 220ms var(--ease); }
 .question-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .question-actions { display: flex; gap: 4px; }
 .learn-button { padding-inline: 8px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
 .question-actions [aria-pressed="true"] { background: var(--mist); }
 .question-actions :disabled { opacity: .6; }
-.question-answer { margin-top: 8px; padding: 16px; border-radius: 8px; background: var(--canvas); overflow-wrap: anywhere; }
+.question-answer { margin-top: 8px; padding: 16px; padding-inline-start: calc(var(--question-icon-size) + var(--question-icon-gap)); border-radius: 8px; background: var(--canvas); overflow-wrap: anywhere; }
 .concept-drawer { position: fixed; z-index: 40; inset: 77px 0 0 auto; width: min(100%, 400px); padding: 20px; overflow: auto; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px #14241e19; transform: translate3d(100%, 0, 0); visibility: hidden; transition: transform var(--motion-panel) var(--ease), visibility 0s linear var(--motion-panel); }
 .concept-drawer[data-open="true"] { transform: translate3d(0, 0, 0); visibility: visible; transition: transform var(--motion-panel) var(--ease); }
 .form-dialog { position: fixed; box-sizing: border-box; width: min(calc(100% - 32px), 520px); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-panel); color: var(--ink); background: var(--surface); box-shadow: 0 26px 70px #07140d38; }
